@@ -24,7 +24,7 @@ func (t *ReadFileTool) Execute(ctx context.Context, input json.RawMessage, env E
 		FilePath string `json:"file_path"`
 	}
 
-	if err := json.Unmarshal(input, &inputData.FilePath); err != nil {
+	if err := json.Unmarshal(input, &inputData); err != nil {
 		return "", fmt.Errorf("invalid input: %w", err)
 	}
 

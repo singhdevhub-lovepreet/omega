@@ -8,7 +8,7 @@ import (
 )
 
 type Env struct {
-	CWD     string
+	CWD string
 	// Confirm func(ctx context.Context, prompt string) (bool, error)
 }
 

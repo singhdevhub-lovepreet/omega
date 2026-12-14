@@ -10,24 +10,30 @@ import (
 
 type Registry struct {
 	tools map[string]Tool // {"file_read" : Tool}, 1k tools
+	order []string        // registration order, keeps tool definitions stable for prompt caching
 	env   Env
 }
 
 func NewRegistry(env Env, tools ...Tool) *Registry {
 	r := &Registry{
 		tools: make(map[string]Tool, len(tools)),
+		order: make([]string, 0, len(tools)),
 		env:   env,
 	}
 	for _, t := range tools {
-		r.tools[t.Defination().Name] = t
+		name := t.Defination().Name
+		if _, exists := r.tools[name]; !exists {
+			r.order = append(r.order, name)
+		}
+		r.tools[name] = t
 	}
 	return r
 }
 
 func (r *Registry) Definations() []core.ToolDefination {
-	defs := make([]core.ToolDefination, 0, len(r.tools))
-	for _, t := range r.tools {
-		defs = append(defs, t.Defination())
+	defs := make([]core.ToolDefination, 0, len(r.order))
+	for _, name := range r.order {
+		defs = append(defs, r.tools[name].Defination())
 	}
 	return defs
 }

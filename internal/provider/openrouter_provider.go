@@ -229,7 +229,7 @@ func messagesToOpenRouter(message core.Message) ([]openrouterMessage, error) {
 // ---- wire → neutral ----
 
 func (op *OpenRouterProvider) fromWire(choice openrouterChoice, usage openrouterUsage) (core.CompletionResponse, error) {
-	stopReason, err := stopReasonFromOpenRouter(choice.FinishReason)
+	stopReason, err := stopReasonFromOpenRouter(choice.FinishReason, len(choice.Message.ToolCalls) > 0)
 	if err != nil {
 		return core.CompletionResponse{}, err
 	}
@@ -258,14 +258,19 @@ func (op *OpenRouterProvider) fromWire(choice openrouterChoice, usage openrouter
 	}, nil
 }
 
-func stopReasonFromOpenRouter(s string) (core.StopReason, error) {
-	switch s {
-	case "stop":
-		return core.StopReasonEndTurn, nil
-	case "tool_calls":
+// stopReasonFromOpenRouter trusts the presence of tool calls over finish_reason, since
+// upstream providers behind OpenRouter report it inconsistently.
+func stopReasonFromOpenRouter(s string, hasToolCalls bool) (core.StopReason, error) {
+	if hasToolCalls {
 		return core.StopReasonToolUse, nil
+	}
+	switch s {
+	case "stop", "content_filter", "":
+		return core.StopReasonEndTurn, nil
 	case "length":
 		return core.StopReasonMaxTokens, nil
+	case "error":
+		return "", fmt.Errorf("openrouter: upstream finished with error")
 	default:
 		return "", fmt.Errorf("openrouter: unknown finish_reason %q", s)
 	}

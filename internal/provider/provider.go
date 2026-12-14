@@ -11,7 +11,7 @@ type Error struct {
 }
 
 func (e *Error) Error() string {
-	return fmt.Sprint("%s: HTTP %d %s: %s", e.Provider, e.StatusCode, e.Type, e.Message)
+	return fmt.Sprintf("%s: HTTP %d %s: %s", e.Provider, e.StatusCode, e.Type, e.Message)
 }
 
 func retryableStatus(code int) bool {

@@ -86,15 +86,6 @@ func (a *Agent) Run(ctx context.Context, task string) <-chan AgentEvent {
 		}()
 
 		a.messages = []Message{
-			{Role: RoleUser, Content: []ContentBlock{TextBlock("read go.mod")}},
-			{Role: RoleAssistant, Content: []ContentBlock{
-				TextBlock("I'll read the file for you."),
-				ToolUseBlock("call_1", "read_file", json.RawMessage(
-					`{"file_path":"go.mod"}`)),
-			}},
-			{Role: RoleUser, Content: []ContentBlock{ToolResultBlock("call_1", "module github.com/example/project", false)}},
-			{Role: RoleAssistant, Content: []ContentBlock{TextBlock("The module name is github.com/example/project.")}},
-
 			{Role: RoleUser, Content: []ContentBlock{TextBlock(task)}},
 		}
 
@@ -134,7 +125,7 @@ func (a *Agent) Run(ctx context.Context, task string) <-chan AgentEvent {
 			switch res.StopReason {
 
 			case StopReasonEndTurn:
-				out <- AgentEvent{Type: EventTurnEnd, TotalUsage: res.Usage, FinalText: textOf(res.Content), Reason: RunEndComplete}
+				out <- AgentEvent{Type: EventRunEnd, TotalUsage: a.usage, FinalText: textOf(res.Content), Reason: RunEndComplete}
 				return
 
 			case StopReasonMaxTokens:

@@ -23,7 +23,7 @@ type AnthropicProvider struct {
 	httpClient *http.Client
 }
 
-func NewAnthripicProvider(model, apikey string) *AnthropicProvider {
+func NewAnthropicProvider(model, apikey string) *AnthropicProvider {
 	return &AnthropicProvider{
 		model:      model,
 		apiKey:     apikey,
@@ -40,16 +40,16 @@ type anthropicRequest struct {
 }
 
 type anthropicMessage struct {
-	Role    string           `json:"type"`
+	Role    string           `json:"role"`
 	Content []anthropicBlock `json:"content"`
 }
 
 type anthropicBlock struct {
 	Type      string          `json:"type"`
-	Text      string          `json:"type,omitempty"`
+	Text      string          `json:"text,omitempty"`
 	ID        string          `json:"id,omitempty"`
 	Name      string          `json:"name,omitempty"`
-	Input     json.RawMessage `json:input,omitempty"`
+	Input     json.RawMessage `json:"input,omitempty"`
 	ToolUseID string          `json:"tool_use_id,omitempty"`
 	Content   string          `json:"content,omitempty"`
 	IsError   bool            `json:"is_error,omitempty"`
@@ -232,4 +232,3 @@ type anthropicError struct {
 }
 
 var _ core.Provider = (*AnthropicProvider)(nil)
-
